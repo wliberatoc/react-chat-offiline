@@ -36,6 +36,7 @@ function ConversationList({ onChoose }: ConversationListProps) {
           <ul className="flex flex-col gap-2">
             {conversations.map((conversation) => {
               const isActive = conversation.id === activeConversationId;
+              const label = conversation.messages.at(-1)?.content ?? 'Nova conversa';
 
               return (
                 <li key={conversation.id} className="min-w-0">
@@ -43,7 +44,7 @@ function ConversationList({ onChoose }: ConversationListProps) {
                     ref={isActive ? activeButtonRef : null}
                     type="button"
                     aria-current={isActive ? 'true' : undefined}
-                    title={conversation.id}
+                    title={label}
                     className={`block min-h-12 w-full truncate rounded-xl border px-3 py-3 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700 ${
                       isActive
                         ? 'border-purple-600 bg-purple-100 font-semibold text-purple-900'
@@ -54,7 +55,7 @@ function ConversationList({ onChoose }: ConversationListProps) {
                       onChoose?.();
                     }}
                   >
-                    {conversation.id}
+                    {label}
                   </button>
                 </li>
               );
