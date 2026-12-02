@@ -7,6 +7,7 @@ import { MessageList } from './MessageList';
 
 export function Chat() {
   const activeConversation = useChatStore(selectActiveConversation);
+  const hasConversations = useChatStore((state) => state.conversations.length > 0);
   const mainRef = useRef<HTMLElement>(null);
   const footerRef = useRef<HTMLElement>(null);
 
@@ -30,7 +31,9 @@ export function Chat() {
       <main ref={mainRef} className="mx-auto w-full max-w-2xl px-4 pt-20 pb-64 sm:px-6 md:pt-8">
         {!activeConversation ? (
           <p role="status" className="py-12 text-center text-stone-700">
-            Crie sua primeira conversa pelo botão “Nova conversa” para começar.
+            {hasConversations
+              ? 'Selecione uma conversa na barra lateral ou crie uma nova para começar.'
+              : 'Crie sua primeira conversa pelo botão “Nova conversa” para começar.'}
           </p>
         ) : activeConversation.messages.length === 0 ? (
           <p role="status" className="py-12 text-center text-stone-700">

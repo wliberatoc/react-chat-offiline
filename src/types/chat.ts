@@ -16,3 +16,7 @@ export type ChatActions = {
 };
 
 export type ChatStore = ChatState & ChatActions;
+
+export type PersistedChatState = {
+  conversations: Pick<Conversation, 'id' | 'messages'>[];
+};

@@ -1,5 +1,7 @@
 # React + TypeScript + Vite
 
+O chat salva conversas e mensagens enviadas no `localStorage` usando o middleware `persist` do Zustand, na chave `offline-chat`. Ao recarregar ou reabrir a página, o histórico é restaurado. Rascunhos, autor selecionado e conversa ativa não são salvos; selecione uma conversa na sidebar para continuar.
+
 ## Validação do chat
 
 Use Node.js 22.18 ou superior. Instale as dependências com `npm ci` e o navegador de teste com `npx playwright install chromium`.

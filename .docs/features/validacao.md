@@ -1,5 +1,7 @@
 # Validação da fase 4 — Múltiplas conversas
 
+Nota posterior à fase 4: a persistência foi adicionada a pedido do solicitante. O descarte de mensagens ao recarregar, citado no registro histórico abaixo, foi substituído pela restauração de conversas e mensagens enviadas. Rascunhos, autor selecionado e ID ativo continuam sem persistência. Um teste simples de serialização e reidratação foi adicionado em `tests/chatStore.test.mjs`.
+
 Executada em 02/12/2026, considerando os ajustes confirmados após a fase 3: última mensagem na sidebar, ícones de autor com `title`, envio por Enter e quebra de linha por Shift+Enter.
 
 ## Resultados

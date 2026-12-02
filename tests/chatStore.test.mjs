@@ -1,13 +1,21 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 
-import { selectActiveConversation, useChatStore } from '../src/stores/chat.ts';
+const savedItems = new Map();
+globalThis.localStorage = {
+  getItem: (key) => savedItems.get(key) ?? null,
+  setItem: (key, value) => savedItems.set(key, value),
+  removeItem: (key) => savedItems.delete(key),
+};
+
+const { selectActiveConversation, useChatStore } = await import('../src/stores/chat.ts');
 
 const state = () => useChatStore.getState();
 const ids = () => state().conversations.map(({ id }) => id);
 const active = () => selectActiveConversation(state());
 
 beforeEach(() => {
+  savedItems.clear();
   useChatStore.setState(useChatStore.getInitialState(), true);
 });
 
@@ -122,4 +130,26 @@ test('ignores sends and draft changes if the active ID is invalid', () => {
   assert.equal(state().sendMessage(), false);
   state().updateDraft('ignored');
   assert.equal(state(), previous);
+});
+
+test('persists conversations and sent messages without drafts, selection or global author', async () => {
+  const id = state().createConversation();
+  state().updateDraft('sent message');
+  state().sendMessage();
+  state().toggleAuthor();
+  state().updateDraft('unsent draft');
+
+  const key = useChatStore.persist.getOptions().name;
+  const serialized = localStorage.getItem(key);
+  const messages = active().messages;
+  assert.deepEqual(JSON.parse(serialized), {
+    state: { conversations: [{ id, messages }] }, version: 1,
+  });
+
+  useChatStore.setState(useChatStore.getInitialState(), true);
+  localStorage.setItem(key, serialized);
+  await useChatStore.persist.rehydrate();
+  assert.deepEqual(state().conversations, [{ id, messages, draft: '' }]);
+  assert.equal(state().activeConversationId, null);
+  assert.equal(state().selectedAuthor, 'user');
 });

@@ -8,7 +8,7 @@ Este documento se baseia em `brain-dump.md`, nesta pasta, e nas decisões confir
 
 ## 2. Decisões confirmadas
 
-- Conversas e demais estados existem apenas em memória. Recarregar ou fechar a página descarta os dados.
+- Conversas e mensagens enviadas são persistidas no `localStorage` pelo middleware `persist` do Zustand. Rascunhos, autor selecionado e ID ativo existem apenas em memória e são reiniciados ao recarregar ou reabrir a página (ajuste confirmado após a fase 4).
 - Criar uma conversa a ativa imediatamente e não adiciona nenhuma mensagem.
 - O rascunho é preservado individualmente por conversa.
 - A seleção de autor, usuário ou robô, é global: trocar de conversa mantém o autor selecionado.
@@ -20,8 +20,8 @@ Este documento se baseia em `brain-dump.md`, nesta pasta, e nas decisões confir
 
 ### 3.1. Abertura da aplicação
 
-- O estado inicial deve conter uma lista vazia de conversas e nenhum ID de conversa ativa.
-- A área principal deve apresentar um estado vazio que oriente a pessoa a criar uma conversa pelo botão “Nova conversa”.
+- Sem dados salvos, o estado inicial deve conter uma lista vazia de conversas. Havendo dados salvos, deve restaurar as conversas e mensagens na ordem armazenada, com rascunhos vazios. Nenhuma conversa começa ativa.
+- Sem conversas, a área principal deve orientar a criar uma pelo botão “Nova conversa”. Havendo histórico salvo e nenhuma conversa ativa, deve orientar a selecionar uma na sidebar ou criar outra.
 - A mensagem de exemplo atual deixa de ser inserida automaticamente.
 - O compositor permanece visível, com opacidade de 50%, campo desabilitado e botões de envio e seleção de autor desabilitados.
 - O autor global começa como `user`, preservando o padrão atual.
@@ -121,7 +121,7 @@ A ordenação pode ser mantida na própria coleção ou receber metadados intern
 - Derivar a conversa ativa a partir do ID, evitando manter uma segunda cópia de seu histórico ou rascunho em estado React local.
 - Fazer o envio atualizar, na mesma operação de estado, o histórico, o rascunho e a posição da conversa na lista.
 - Manter a integridade do ID ativo: ele deve ser `null` ou apontar para uma conversa existente. Selecionar um ID inexistente não deve alterar o estado válido atual.
-- Não utilizar persistência do Zustand, `localStorage`, `sessionStorage`, IndexedDB ou backend.
+- Utilizar `persist` e `createJSONStorage` do Zustand com `localStorage`, armazenando somente IDs das conversas e mensagens enviadas. Não persistir rascunhos, autor global ou ID ativo. Restaurar rascunhos vazios ao hidratar a store. Não utilizar `sessionStorage`, IndexedDB ou backend.
 - O estado de abertura da sidebar móvel pode permanecer local à interface, pois não pertence aos dados das conversas.
 
 ### 5.3. Integração com os componentes atuais
@@ -136,7 +136,7 @@ A ordenação pode ser mantida na própria coleção ou receber metadados intern
 
 ## 6. Fora do escopo
 
-- Persistência, sincronização entre abas, backend e autenticação.
+- Sincronização entre abas, backend e autenticação.
 - Respostas automáticas de inteligência artificial; o robô continua sendo uma identidade de envio manual.
 - Excluir, renomear manualmente, pesquisar, fixar ou arquivar conversas.
 - Editar ou excluir mensagens, anexos e indicadores de entrega ou leitura.
@@ -145,7 +145,7 @@ A ordenação pode ser mantida na própria coleção ou receber metadados intern
 
 ## 7. Critérios de aceite
 
-1. Ao abrir a aplicação, não existem conversas, nenhuma está ativa e aparece uma orientação para criar a primeira.
+1. Ao abrir a aplicação sem dados salvos, não existem conversas, nenhuma está ativa e aparece uma orientação para criar a primeira. Havendo dados salvos, o histórico é restaurado e aparece uma orientação para selecionar uma conversa.
 2. Sem conversa ativa, o compositor tem opacidade de 50%; campo, envio e seleção de autor estão desabilitados, e a lógica não permite enviar mensagens.
 3. “Nova conversa” cria um ID único, ativa a conversa imediatamente e apresenta histórico e rascunho vazios, sem mensagem de exemplo.
 4. A sidebar exibe a última mensagem enviada de cada conversa (ou “Nova conversa” enquanto vazia) e identifica qual está ativa.
@@ -158,7 +158,7 @@ A ordenação pode ser mantida na própria coleção ou receber metadados intern
 11. A conversa que recebe uma mensagem válida passa para o topo; um novo envio em outra conversa a coloca no topo em seguida.
 12. Conversas vazias ficam abaixo das que têm mensagens e, entre si, da criação mais recente para a mais antiga.
 13. Alternar conversas, editar rascunhos ou alterar o autor não muda a ordem da lista.
-14. Recarregar a página apaga conversas e rascunhos, restaura o autor usuário e retorna ao estado sem conversa ativa.
+14. Recarregar ou reabrir a página preserva conversas e mensagens enviadas, na mesma ordem, descarta rascunhos, restaura o autor usuário e retorna ao estado sem conversa ativa.
 15. No desktop, a sidebar permanece visível à esquerda e não sobrepõe o histórico ou o compositor.
 16. No celular, o botão hamburger abre o painel, e criação, seleção, fechamento explícito, clique externo e `Escape` o fecham conforme especificado.
 17. O painel móvel gerencia o foco, e todos os controles podem ser usados por teclado, com indicação acessível da conversa ativa.

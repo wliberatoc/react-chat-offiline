@@ -1,10 +1,11 @@
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
-import type { ChatState, ChatStore } from '../types/chat';
+import type { ChatState, ChatStore, PersistedChatState } from '../types/chat';
 import type { Conversation } from '../types/conversation';
 import type { Message } from '../types/message';
 
-export const useChatStore = create<ChatStore>()((set) => ({
+export const useChatStore = create<ChatStore>()(persist((set) => ({
   conversations: [],
   activeConversationId: null,
   selectedAuthor: 'user',
@@ -93,6 +94,24 @@ export const useChatStore = create<ChatStore>()((set) => ({
     });
 
     return sent;
+  },
+}), {
+  name: 'offline-chat',
+  version: 1,
+  storage: createJSONStorage(() => localStorage),
+  partialize: (state): PersistedChatState => ({
+    conversations: state.conversations.map(({ id, messages }) => ({ id, messages })),
+  }),
+  merge: (persistedState, currentState) => {
+    const saved = persistedState as PersistedChatState | undefined;
+    return {
+      ...currentState,
+      conversations: saved?.conversations.map((conversation) => ({
+        id: conversation.id,
+        messages: conversation.messages,
+        draft: '',
+      })) ?? currentState.conversations,
+    };
   },
 }));
 
