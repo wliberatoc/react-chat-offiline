@@ -180,10 +180,10 @@ A ordenação pode ser mantida na própria coleção ou receber metadados intern
 
 ### Etapa 3 — Sidebar e responsividade
 
-- [ ] Implementar lista por ID, criação, seleção e destaque da conversa ativa.
-- [ ] Aplicar ordenação por envio e a regra das conversas vazias.
-- [ ] Ajustar a área do chat e o compositor ao layout com sidebar.
-- [ ] Implementar painel móvel, fechamento e gerenciamento de foco.
+- [x] Implementar lista por ID, criação, seleção e destaque da conversa ativa.
+- [x] Aplicar ordenação por envio e a regra das conversas vazias.
+- [x] Ajustar a área do chat e o compositor ao layout com sidebar.
+- [x] Implementar painel móvel, fechamento e gerenciamento de foco.
 
 ### Etapa 4 — Validação
 

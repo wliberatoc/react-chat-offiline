@@ -13,3 +13,7 @@ export type MessageListProps = {
 export type MessageBubbleProps = {
   message: Message;
 };
+
+export type ConversationListProps = {
+  onChoose?: () => void;
+};
