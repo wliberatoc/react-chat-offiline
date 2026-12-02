@@ -1,5 +1,16 @@
 # React + TypeScript + Vite
 
+## Validação do chat
+
+Use Node.js 22.18 ou superior. Instale as dependências com `npm ci` e o navegador de teste com `npx playwright install chromium`.
+
+- `npm test`: testes da store.
+- `npm run test:e2e`: testes da interface no Chromium, em desktop e celular emulado. O Vite é iniciado automaticamente na porta 5174.
+- `npm run lint`: análise estática.
+- `npm run build`: verificação TypeScript e build de produção.
+
+Veja os cenários e resultados da fase 4 em [.docs/features/validacao.md](.docs/features/validacao.md).
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:

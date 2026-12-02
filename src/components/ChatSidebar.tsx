@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 
 import { useChatStore } from '../stores/chat';
 import type { ConversationListProps } from '../types/components';
@@ -82,7 +83,7 @@ export function ChatSidebar() {
     return () => desktop.removeEventListener('change', closeOnDesktop);
   }, []);
 
-  // Native modal dialogs contain focus and make the background inert.
+  // The modal makes the background inert; Tab wraps explicitly at its edges.
   useEffect(() => {
     if (!isMobileOpen) return;
     const previousOverflow = document.body.style.overflow;
@@ -94,6 +95,23 @@ export function ChatSidebar() {
 
   function closeMobile() {
     dialogRef.current?.close();
+  }
+
+  function handleDialogKeyDown(event: KeyboardEvent<HTMLDialogElement>) {
+    if (event.key !== 'Tab') return;
+
+    const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
+    const first = buttons[0];
+    const last = buttons[buttons.length - 1];
+    if (!first || !last) return;
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   return (
@@ -128,6 +146,7 @@ export function ChatSidebar() {
         ref={dialogRef}
         id="mobile-conversations"
         aria-labelledby="mobile-conversations-title"
+        onKeyDown={handleDialogKeyDown}
         className="fixed inset-y-0 right-auto left-0 m-0 h-dvh max-h-none w-80 max-w-[calc(100%-3rem)] border-0 bg-stone-100 p-0 text-stone-900 backdrop:bg-black/40"
         onClose={() => {
           setIsMobileOpen(false);

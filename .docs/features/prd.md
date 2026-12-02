@@ -14,6 +14,7 @@ Este documento se baseia em `brain-dump.md`, nesta pasta, e nas decisões confir
 - A seleção de autor, usuário ou robô, é global: trocar de conversa mantém o autor selecionado.
 - A conversa que recebeu a mensagem mais recente aparece no topo da lista.
 - O gerenciamento de estado compartilhado utiliza Zustand, com a store em `src/stores`.
+- Ajustes confirmados após a fase 3: a sidebar identifica cada conversa pela última mensagem enviada (ou “Nova conversa” enquanto vazia), o botão de autor usa apenas ícones com texto no `title`, e `Enter` envia enquanto `Shift+Enter` insere uma quebra de linha.
 
 ## 3. Escopo
 
@@ -29,7 +30,8 @@ Este documento se baseia em `brain-dump.md`, nesta pasta, e nas decisões confir
 
 - A sidebar deve oferecer um botão “Nova conversa”, disponível mesmo quando não houver conversas.
 - Cada clique deve criar uma conversa com ID único, histórico vazio e rascunho vazio, tornando-a ativa imediatamente.
-- A identificação visível da conversa deve ser seu próprio ID, sem título personalizado ou título derivado das mensagens.
+- A identificação visível da conversa deve ser a última mensagem enviada, tanto de usuário quanto de robô. Conversas vazias exibem “Nova conversa”. O ID continua sendo usado internamente para seleção e isolamento.
+- Mensagens longas na sidebar devem ser truncadas em uma linha com reticências; o texto completo deve estar disponível no nome acessível e no `title`.
 - A conversa recém-criada deve ficar acessível e identificada como ativa na sidebar.
 - Criar outra conversa não deve apagar históricos ou rascunhos existentes, nem alterar o autor global.
 - Uma conversa vazia deve exibir uma orientação para enviar a primeira mensagem, distinta do estado sem conversa ativa.
@@ -49,7 +51,7 @@ Este documento se baseia em `brain-dump.md`, nesta pasta, e nas decisões confir
 - Cada rascunho deve preservar o texto digitado, incluindo espaços e quebras de linha, durante a alternância entre conversas.
 - Alterar o autor deve atualizar uma única seleção global, utilizada nos próximos envios de qualquer conversa.
 - Alterar o autor não deve modificar mensagens já enviadas nem os rascunhos.
-- O modo robô deve continuar aplicando a borda roxa do compositor e a identificação textual do autor.
+- O modo robô deve continuar aplicando a borda roxa do compositor. O botão exibe apenas o ícone do autor selecionado, com identificação textual pelo nome acessível e pelo `title` “Enviar como Usuário” ou “Enviar como Robô”.
 
 ### 3.5. Envio e isolamento do histórico
 
@@ -62,6 +64,7 @@ Este documento se baseia em `brain-dump.md`, nesta pasta, e nas decisões confir
 - O botão de envio deve continuar desabilitado quando o rascunho não tiver conteúdo válido.
 - Preservar a apresentação atual dos balões, os alinhamentos por autor, as quebras de linha e o redimensionamento do campo.
 - O foco deve voltar ao campo após um envio válido.
+- Com o campo focado, `Enter` deve enviar e `Shift+Enter` deve inserir uma quebra de linha. A composição de caracteres e a repetição automática da tecla não devem disparar envios.
 
 ### 3.6. Ordenação da sidebar
 
@@ -80,7 +83,7 @@ Este documento se baseia em `brain-dump.md`, nesta pasta, e nas decisões confir
 - Ao fechar o painel móvel, o foco deve retornar ao botão de abertura. Enquanto aberto, o foco deve permanecer no painel e o conteúdo ao fundo não deve receber interação.
 - O botão hamburger deve ter nome acessível e comunicar se o painel está expandido.
 - Botões e itens da lista devem ser operáveis por teclado, com foco visível. A sidebar deve ter nome acessível e a seleção ativa deve ser exposta semanticamente.
-- IDs longos não devem causar rolagem horizontal. Se houver truncamento visual, o ID completo deve continuar disponível pelo nome acessível e por uma forma de consulta, como `title`.
+- IDs internos longos e prévias de mensagens longas não devem causar rolagem horizontal. A prévia completa deve continuar disponível pelo nome acessível e pelo `title`.
 - O histórico e o compositor devem continuar alinhados e centralizados dentro da área disponível do chat, respeitando a largura máxima atual.
 - O compositor fixo deve respeitar o espaço ocupado pela sidebar no desktop e não encobrir as últimas mensagens.
 - A lista de conversas deve permitir rolagem quando ultrapassar a altura disponível, mantendo o botão de criação acessível.
@@ -135,7 +138,7 @@ A ordenação pode ser mantida na própria coleção ou receber metadados intern
 
 - Persistência, sincronização entre abas, backend e autenticação.
 - Respostas automáticas de inteligência artificial; o robô continua sendo uma identidade de envio manual.
-- Excluir, renomear, pesquisar, fixar ou arquivar conversas.
+- Excluir, renomear manualmente, pesquisar, fixar ou arquivar conversas.
 - Editar ou excluir mensagens, anexos e indicadores de entrega ou leitura.
 - URLs próprias por conversa, importação ou exportação de dados.
 - Redesenhar os balões ou implementar outras pendências do PRD original sem relação com múltiplas conversas.
@@ -145,7 +148,7 @@ A ordenação pode ser mantida na própria coleção ou receber metadados intern
 1. Ao abrir a aplicação, não existem conversas, nenhuma está ativa e aparece uma orientação para criar a primeira.
 2. Sem conversa ativa, o compositor tem opacidade de 50%; campo, envio e seleção de autor estão desabilitados, e a lógica não permite enviar mensagens.
 3. “Nova conversa” cria um ID único, ativa a conversa imediatamente e apresenta histórico e rascunho vazios, sem mensagem de exemplo.
-4. A sidebar exibe o ID de cada conversa e identifica qual está ativa.
+4. A sidebar exibe a última mensagem enviada de cada conversa (ou “Nova conversa” enquanto vazia) e identifica qual está ativa.
 5. Mensagens enviadas na conversa A não aparecem na conversa B; ao voltar para A, seu histórico permanece íntegro e na ordem original.
 6. Um rascunho multilinha digitado em A permanece exatamente igual ao visitar B e retornar. Enviar em B não altera o rascunho de A.
 7. Selecionar robô em A e alternar para B mantém robô selecionado. Criar outra conversa também preserva essa seleção.
@@ -159,9 +162,11 @@ A ordenação pode ser mantida na própria coleção ou receber metadados intern
 15. No desktop, a sidebar permanece visível à esquerda e não sobrepõe o histórico ou o compositor.
 16. No celular, o botão hamburger abre o painel, e criação, seleção, fechamento explícito, clique externo e `Escape` o fecham conforme especificado.
 17. O painel móvel gerencia o foco, e todos os controles podem ser usados por teclado, com indicação acessível da conversa ativa.
-18. Listas extensas e IDs longos não causam rolagem horizontal nem impedem o acesso ao botão de criação.
+18. Listas extensas, IDs internos longos e prévias longas não causam rolagem horizontal nem impedem o acesso ao botão de criação; prévias usam reticências e oferecem o texto completo no `title`.
 19. Os estilos atuais do histórico e do autor são preservados, e o compositor não encobre as últimas mensagens.
 20. `npm run lint` e `npm run build` terminam com sucesso após a implementação.
+21. `Enter` envia, `Shift+Enter` preserva quebras de linha, composição e repetição automática da tecla não enviam, e o foco retorna ao campo após o envio.
+22. O botão de autor exibe somente o ícone correspondente, preservando nome acessível, estado selecionado e texto no `title`.
 
 ## 8. Plano de implementação
 
@@ -180,18 +185,20 @@ A ordenação pode ser mantida na própria coleção ou receber metadados intern
 
 ### Etapa 3 — Sidebar e responsividade
 
-- [x] Implementar lista por ID, criação, seleção e destaque da conversa ativa.
+- [x] Implementar lista por última mensagem (ajuste posterior à fase 3), criação, seleção e destaque da conversa ativa.
 - [x] Aplicar ordenação por envio e a regra das conversas vazias.
 - [x] Ajustar a área do chat e o compositor ao layout com sidebar.
 - [x] Implementar painel móvel, fechamento e gerenciamento de foco.
 
 ### Etapa 4 — Validação
 
-- [ ] Validar os critérios de aceite com pelo menos três conversas, incluindo uma vazia, rascunhos distintos e envios alternados.
-- [ ] Verificar isolamento de históricos, preservação de rascunhos e seleção global de autor.
-- [ ] Validar desktop, celular, navegação por teclado, IDs longos e lista com rolagem.
-- [ ] Executar `npm run lint` e `npm run build` e corrigir eventuais falhas.
+- [x] Validar os critérios de aceite com pelo menos três conversas, incluindo uma vazia, rascunhos distintos e envios alternados.
+- [x] Verificar isolamento de históricos, preservação de rascunhos e seleção global de autor.
+- [x] Validar desktop, celular, navegação por teclado, IDs internos e prévias longas e lista com rolagem.
+- [x] Executar `npm run lint` e `npm run build` e corrigir eventuais falhas.
 
 ## 9. Definição de pronto
 
-A funcionalidade estará concluída quando os critérios de aceite forem atendidos, o fluxo de múltiplas conversas tiver sido validado em desktop e celular, e lint e build passarem. Este PRD especifica a implementação; sua criação não representa a execução das etapas acima.
+A funcionalidade estará concluída quando os critérios de aceite forem atendidos, o fluxo de múltiplas conversas tiver sido validado em desktop e celular, e lint e build passarem.
+
+As quatro etapas foram concluídas. Os cenários executados, os resultados e os limites da validação estão registrados em [validacao.md](validacao.md).
