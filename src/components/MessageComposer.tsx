@@ -58,6 +58,14 @@ export function MessageComposer() {
         disabled={disabled}
         value={draft}
         onChange={(event) => updateDraft(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+
+          event.preventDefault();
+          if (canSend && !event.repeat) {
+            event.currentTarget.form?.requestSubmit();
+          }
+        }}
       />
 
       <button
