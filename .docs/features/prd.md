@@ -167,9 +167,9 @@ A ordenação pode ser mantida na própria coleção ou receber metadados intern
 
 ### Etapa 1 — Tipos e store
 
-- [ ] Adicionar Zustand e declarar os tipos necessários em `src/types`.
-- [ ] Criar a store em `src/stores` com estado inicial vazio e autor global usuário.
-- [ ] Implementar ações e regras de isolamento, validação e ordenação.
+- [x] Adicionar Zustand e declarar os tipos necessários em `src/types`.
+- [x] Criar a store em `src/stores` com estado inicial vazio e autor global usuário.
+- [x] Implementar ações e regras de isolamento, validação e ordenação.
 
 ### Etapa 2 — Integração do chat e compositor
 
