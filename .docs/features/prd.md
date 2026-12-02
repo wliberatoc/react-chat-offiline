@@ -173,10 +173,10 @@ A ordenação pode ser mantida na própria coleção ou receber metadados intern
 
 ### Etapa 2 — Integração do chat e compositor
 
-- [ ] Substituir o histórico único pela conversa ativa da store.
-- [ ] Remover a inserção automática da mensagem de exemplo.
-- [ ] Conectar rascunho por conversa e autor global ao compositor.
-- [ ] Implementar estados vazios e desabilitação completa sem conversa ativa.
+- [x] Substituir o histórico único pela conversa ativa da store.
+- [x] Remover a inserção automática da mensagem de exemplo.
+- [x] Conectar rascunho por conversa e autor global ao compositor.
+- [x] Implementar estados vazios e desabilitação completa sem conversa ativa.
 
 ### Etapa 3 — Sidebar e responsividade
 
